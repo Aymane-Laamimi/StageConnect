@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+/* Styles de base */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #f8fafc; /* slate-50 */
+  color: #0f172a; /* slate-900 */
+}

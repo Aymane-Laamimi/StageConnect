@@ -1,0 +1,100 @@
+// Prisma schema — Plateforme de gestion des stages
+// SQLite n'a pas d'enums : on utilise des String validées par Zod côté API.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Compte utilisateur. role = "STUDENT" | "COMPANY"
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  student StudentProfile?
+  company CompanyProfile?
+}
+
+/// Profil étudiant (relation 1-1 avec User)
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName    String
+  lastName     String
+  phone        String?
+  school       String?
+  fieldOfStudy String?
+  bio          String?
+  cvUrl        String?
+  cvFileName   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  applications Application[]
+}
+
+/// Profil entreprise (relation 1-1 avec User)
+model CompanyProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName String
+  sector      String?
+  website     String?
+  description String?
+  logoUrl     String?
+  city        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  offers Offer[]
+}
+
+/// Offre de stage publiée par une entreprise.
+/// type = "REMOTE" | "ONSITE" | "HYBRID" ; status = "OPEN" | "CLOSED"
+model Offer {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  location     String
+  domain       String
+  duration     String
+  type         String    @default("ONSITE")
+  remuneration String?
+  skills       String?
+  status       String    @default("OPEN")
+  startDate    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  applications Application[]
+}
+
+/// Candidature d'un étudiant à une offre.
+/// status = "PENDING" | "REVIEWED" | "ACCEPTED" | "REJECTED"
+model Application {
+  id          String   @id @default(cuid())
+  offerId     String
+  offer       Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING")
+  coverLetter String?
+  cvUrl       String?
+  cvFileName  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([offerId, studentId])
+}
