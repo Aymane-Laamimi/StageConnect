@@ -21,7 +21,7 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-indigo-600">
+      <div className="flex min-h-[50vh] items-center justify-center text-foreground">
         <Spinner size="lg" />
       </div>
     );

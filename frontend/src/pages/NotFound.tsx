@@ -5,8 +5,8 @@ export default function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
       <div className="text-6xl">🤷</div>
-      <h1 className="text-2xl font-bold text-slate-900">Page introuvable</h1>
-      <p className="text-slate-600">
+      <h1 className="text-2xl font-bold text-foreground">Page introuvable</h1>
+      <p className="text-muted-foreground">
         La page que vous recherchez n'existe pas ou a été déplacée.
       </p>
       <Link to="/">

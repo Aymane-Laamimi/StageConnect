@@ -10,7 +10,8 @@ import {
   Alert,
   EmptyState,
 } from "../../components/ui";
-import { OfferStatusBadge, offerTypeLabel } from "../../components/StatusBadge";
+import { OfferStatusBadge } from "../../components/StatusBadge";
+import { offerTypeLabel } from "../../components/statusLabels";
 
 export default function CompanyOffers() {
   const [offers, setOffers] = useState<Offer[]>([]);
@@ -74,8 +75,8 @@ export default function CompanyOffers() {
     <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold text-slate-900">Mes offres</h1>
-          <p className="text-slate-600">
+          <h1 className="text-3xl font-bold text-foreground">Mes offres</h1>
+          <p className="text-muted-foreground">
             Gérez vos offres de stage et leurs candidatures.
           </p>
         </div>
@@ -111,16 +112,16 @@ export default function CompanyOffers() {
                 <CardBody className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-3">
-                      <h2 className="text-lg font-semibold text-slate-900">
+                      <h2 className="text-lg font-semibold text-foreground">
                         {offer.title}
                       </h2>
                       <OfferStatusBadge status={offer.status} />
                     </div>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-muted-foreground">
                       {offerTypeLabel(offer.type as OfferType)} · 📍{" "}
                       {offer.location} · ⏳ {offer.duration}
                     </p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-muted-foreground">
                       {count} candidature{count > 1 ? "s" : ""} reçue
                       {count > 1 ? "s" : ""}
                     </p>

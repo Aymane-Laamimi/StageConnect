@@ -11,10 +11,12 @@ import {
   Spinner,
   Alert,
   EmptyState,
+  GlowCard,
 } from "../components/ui";
-import { OfferStatusBadge, offerTypeLabel } from "../components/StatusBadge";
+import { PageHeader } from "../components/PageHeader";
+import { OfferStatusBadge } from "../components/StatusBadge";
+import { offerTypeLabel } from "../components/statusLabels";
 
-/** Construit la querystring à partir des filtres (champs vides ignorés). */
 function buildQuery(params: {
   q: string;
   domain: string;
@@ -30,7 +32,6 @@ function buildQuery(params: {
   return str ? `?${str}` : "";
 }
 
-/** Tronque la description pour l'affichage en carte. */
 function excerpt(text: string, max = 160): string {
   if (text.length <= max) return text;
   return `${text.slice(0, max).trimEnd()}…`;
@@ -39,7 +40,6 @@ function excerpt(text: string, max = 160): string {
 export default function Offers() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // États des champs de filtre, initialisés depuis l'URL.
   const [q, setQ] = useState(() => searchParams.get("q") ?? "");
   const [domain, setDomain] = useState(() => searchParams.get("domain") ?? "");
   const [type, setType] = useState(() => searchParams.get("type") ?? "");
@@ -51,7 +51,6 @@ export default function Offers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Recharge les offres dès que l'URL (querystring) change.
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -88,16 +87,17 @@ export default function Offers() {
     setSearchParams({});
   };
 
-  return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold text-slate-900">Offres de stage</h1>
-        <p className="text-slate-600">
-          Parcourez les offres ouvertes et filtrez par domaine, type ou lieu.
-        </p>
-      </header>
+  const glassCardClass =
+    "border-white/45 bg-white/35 shadow-[0_18px_60px_rgba(15,23,42,0.12)] backdrop-blur-2xl";
 
-      <Card>
+  return (
+    <div className="space-y-10">
+      <PageHeader
+        title="Offres de stage"
+        description="Parcourez les offres ouvertes et filtrez par domaine, type ou lieu."
+      />
+
+      <Card className={glassCardClass}>
         <CardBody>
           <form
             onSubmit={(e) => {
@@ -130,7 +130,7 @@ export default function Offers() {
             </Select>
             <Input
               label="Lieu"
-              placeholder="Ex. Paris"
+              placeholder="Ex. Casablanca"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
             />
@@ -158,29 +158,32 @@ export default function Offers() {
       ) : (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {offers.map((offer) => (
-            <Card key={offer.id} className="flex flex-col">
-              <CardBody className="flex flex-1 flex-col gap-3">
+            <GlowCard
+              key={offer.id}
+              className="flex h-full flex-col hover-lift"
+              glowColor="blue"
+            >
+              <CardBody className="flex flex-1 flex-col gap-4">
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="font-sans text-xl font-semibold leading-snug text-neutral-950">
                     {offer.title}
                   </h2>
                   <OfferStatusBadge status={offer.status} />
                 </div>
 
-                <div className="space-y-1 text-sm text-slate-600">
+                <div className="space-y-1.5 text-sm leading-relaxed text-neutral-600">
                   {offer.company?.companyName && (
-                    <p className="font-medium text-slate-700">
+                    <p className="font-semibold text-neutral-900">
                       {offer.company.companyName}
                     </p>
                   )}
-                  <p>📍 {offer.location}</p>
+                  <p>{offer.location}</p>
                   <p>
-                    🧭 {offerTypeLabel(offer.type as OfferType)} · ⏳{" "}
-                    {offer.duration}
+                    {offerTypeLabel(offer.type as OfferType)} · {offer.duration}
                   </p>
                 </div>
 
-                <p className="flex-1 text-sm text-slate-500">
+                <p className="flex-1 text-[0.95rem] leading-6 text-neutral-700">
                   {excerpt(offer.description)}
                 </p>
 
@@ -192,7 +195,7 @@ export default function Offers() {
                   </Link>
                 </div>
               </CardBody>
-            </Card>
+            </GlowCard>
           ))}
         </div>
       )}

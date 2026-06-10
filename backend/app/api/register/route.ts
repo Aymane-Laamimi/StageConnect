@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { fail, json } from "@/lib/api";
+import { fail, json, readJson } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validation";
 
@@ -9,7 +9,10 @@ import { registerSchema } from "@/lib/validation";
  */
 export async function POST(req: Request) {
   try {
-    const parsed = registerSchema.safeParse(await req.json());
+    const { data: body, res } = await readJson(req);
+    if (res) return res;
+
+    const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
       return fail("Données invalides", 422, parsed.error.issues);
     }

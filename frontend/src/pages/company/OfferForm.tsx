@@ -152,7 +152,7 @@ export default function OfferForm() {
   const backLink = (
     <Link
       to="/company/offers"
-      className="text-sm font-medium text-indigo-600 hover:underline"
+      className="text-sm font-medium text-foreground hover:underline"
     >
       ← Retour à mes offres
     </Link>
@@ -180,10 +180,10 @@ export default function OfferForm() {
       {backLink}
 
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold text-slate-900">
+        <h1 className="text-3xl font-bold text-foreground">
           {isEdit ? "Modifier l'offre" : "Nouvelle offre"}
         </h1>
-        <p className="text-slate-600">
+        <p className="text-muted-foreground">
           {isEdit
             ? "Mettez à jour les informations de votre offre de stage."
             : "Renseignez les informations de votre offre de stage."}
@@ -192,7 +192,7 @@ export default function OfferForm() {
 
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-foreground">
             Détails de l'offre
           </h2>
         </CardHeader>

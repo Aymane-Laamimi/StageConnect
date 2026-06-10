@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { fail, json, requireRole, getStudentProfile } from "@/lib/api";
+import { fail, json, readJson, requireRole, getStudentProfile } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { applicationCreateSchema } from "@/lib/validation";
 
@@ -26,7 +26,10 @@ export async function POST(
     const profile = await getStudentProfile(user.id);
     if (!profile) return fail("Profil étudiant introuvable", 400);
 
-    const parsed = applicationCreateSchema.safeParse(await req.json());
+    const { data: body, res: bodyRes } = await readJson(req);
+    if (bodyRes) return bodyRes;
+
+    const parsed = applicationCreateSchema.safeParse(body);
     if (!parsed.success)
       return fail("Données invalides", 422, parsed.error.issues);
     const data = parsed.data;

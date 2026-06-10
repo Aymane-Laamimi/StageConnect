@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Briefcase, Building2, Clock, MapPin, Wallet } from "lucide-react";
 import type { Offer, OfferType } from "../types";
 import { api, ApiError } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
@@ -16,8 +17,11 @@ import {
   Spinner,
   Alert,
   EmptyState,
+  ContainerScroll,
+  FallingSymbolsBackground,
 } from "../components/ui";
-import { OfferStatusBadge, offerTypeLabel } from "../components/StatusBadge";
+import { OfferStatusBadge } from "../components/StatusBadge";
+import { offerTypeLabel } from "../components/statusLabels";
 
 const applySchema = z.object({
   coverLetter: z
@@ -52,10 +56,109 @@ function parseSkills(skills?: string | null): string[] {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col">
-      <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
         {label}
       </span>
-      <span className="text-sm text-slate-800">{value}</span>
+      <span className="text-sm text-foreground">{value}</span>
+    </div>
+  );
+}
+
+/** Contenu complet de l'offre affiché dans la carte animée au scroll. */
+function OfferScrollPreview({
+  offer,
+  onApplied,
+}: {
+  offer: Offer;
+  onApplied: () => void;
+}) {
+  const startDate = formatDate(offer.startDate);
+  const skills = parseSkills(offer.skills);
+
+  const details = [
+    { icon: MapPin, label: "Lieu", value: offer.location },
+    { icon: Briefcase, label: "Type", value: offerTypeLabel(offer.type as OfferType) },
+    { icon: Building2, label: "Domaine", value: offer.domain },
+    { icon: Clock, label: "Durée", value: offer.duration },
+    ...(offer.remuneration
+      ? [{ icon: Wallet, label: "Rémunération", value: offer.remuneration }]
+      : []),
+  ];
+
+  return (
+    <div className="flex h-full flex-col rounded-xl border border-foreground/10 bg-card p-5 md:p-8">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <h2 className="text-xl font-bold text-foreground md:text-3xl">{offer.title}</h2>
+          {offer.company?.companyName && (
+            <p className="text-muted-foreground md:text-lg">
+              {offer.company.companyName}
+              {offer.company.city ? ` · ${offer.company.city}` : ""}
+            </p>
+          )}
+        </div>
+        <OfferStatusBadge status={offer.status} />
+      </div>
+
+      <div className="mb-8 grid gap-4 border-t border-foreground/10 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+        {details.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <Icon className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <InfoRow label={label} value={value} />
+          </div>
+        ))}
+        {startDate && (
+          <div className="flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <InfoRow label="Date de début" value={startDate} />
+          </div>
+        )}
+      </div>
+
+      <section className="mb-8 border-t border-foreground/10 pt-6">
+        <h3 className="mb-3 text-lg font-semibold text-foreground">
+          Description du stage
+        </h3>
+        <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/80 md:text-base">
+          {offer.description}
+        </p>
+      </section>
+
+      {skills.length > 0 && (
+        <section className="mb-8 border-t border-foreground/10 pt-6">
+          <h3 className="mb-3 text-lg font-semibold text-foreground">
+            Compétences recherchées
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {skills.map((skill) => (
+              <Badge key={skill} tone="indigo">
+                {skill}
+              </Badge>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {offer.company && (
+        <section className="mb-8 border-t border-foreground/10 pt-6">
+          <h3 className="mb-3 text-lg font-semibold text-foreground">
+            À propos de l'entreprise
+          </h3>
+          <div className="space-y-2 text-sm text-foreground/80 md:text-base">
+            <p className="font-medium text-foreground">{offer.company.companyName}</p>
+            {offer.company.sector && <p>Secteur : {offer.company.sector}</p>}
+            {offer.company.city && <p>Ville : {offer.company.city}</p>}
+          </div>
+        </section>
+      )}
+
+      <section className="border-t border-foreground/10 pt-6">
+        <ApplicationSection offer={offer} onApplied={onApplied} embedded />
+      </section>
     </div>
   );
 }
@@ -64,9 +167,11 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 function ApplicationSection({
   offer,
   onApplied,
+  embedded = false,
 }: {
   offer: Offer;
   onApplied: () => void;
+  embedded?: boolean;
 }) {
   const { user } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -78,90 +183,81 @@ function ApplicationSection({
     formState: { errors, isSubmitting },
   } = useForm<ApplyValues>({ resolver: zodResolver(applySchema) });
 
-  // Visiteur non connecté.
-  if (!user) {
+  const wrap = (title: string, content: ReactNode) => {
+    if (embedded) {
+      return (
+        <div className="space-y-4">
+          <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+          {content}
+        </div>
+      );
+    }
     return (
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">Candidature</h2>
+          <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         </CardHeader>
-        <CardBody className="space-y-3">
-          <Alert variant="info">
-            Connectez-vous pour postuler à cette offre.
-          </Alert>
-          <Link to="/login">
-            <Button>Connectez-vous pour postuler</Button>
-          </Link>
-        </CardBody>
+        <CardBody>{content}</CardBody>
       </Card>
+    );
+  };
+
+  // Visiteur non connecté.
+  if (!user) {
+    return wrap(
+      "Candidature",
+      <div className="space-y-3">
+        <Alert variant="info">Connectez-vous pour postuler à cette offre.</Alert>
+        <Link to="/login">
+          <Button>Connectez-vous pour postuler</Button>
+        </Link>
+      </div>
     );
   }
 
   // Entreprise : pas de candidature possible.
   if (user.role === "COMPANY") {
-    return (
-      <Card>
-        <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">Candidature</h2>
-        </CardHeader>
-        <CardBody>
-          <Alert variant="info">
-            Les comptes entreprise ne peuvent pas postuler aux offres.
-          </Alert>
-        </CardBody>
-      </Card>
+    return wrap(
+      "Candidature",
+      <Alert variant="info">
+        Les comptes entreprise ne peuvent pas postuler aux offres.
+      </Alert>
     );
   }
 
   // Étudiant ayant déjà postulé.
   if (offer.hasApplied) {
-    return (
-      <Card>
-        <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">Candidature</h2>
-        </CardHeader>
-        <CardBody className="flex flex-col items-start gap-3">
-          <Badge tone="green">Déjà postulé</Badge>
-          <p className="text-sm text-slate-600">
-            Vous avez déjà candidaté à cette offre. Retrouvez le suivi dans vos
-            candidatures.
-          </p>
-          <Button disabled>Postuler</Button>
-        </CardBody>
-      </Card>
+    return wrap(
+      "Candidature",
+      <div className="flex flex-col items-start gap-3">
+        <Badge tone="green">Déjà postulé</Badge>
+        <p className="text-sm text-muted-foreground">
+          Vous avez déjà candidaté à cette offre. Retrouvez le suivi dans vos
+          candidatures.
+        </p>
+        <Button disabled>Postuler</Button>
+      </div>
     );
   }
 
   // Étudiant : succès après envoi.
   if (success) {
-    return (
-      <Card>
-        <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">Candidature</h2>
-        </CardHeader>
-        <CardBody>
-          <Alert variant="success">
-            Votre candidature a bien été envoyée. Vous pouvez suivre son état
-            dans votre espace étudiant.
-          </Alert>
-        </CardBody>
-      </Card>
+    return wrap(
+      "Candidature",
+      <Alert variant="success">
+        Votre candidature a bien été envoyée. Vous pouvez suivre son état dans
+        votre espace étudiant.
+      </Alert>
     );
   }
 
   // Offre fermée : on informe l'étudiant.
   if (offer.status !== "OPEN") {
-    return (
-      <Card>
-        <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">Candidature</h2>
-        </CardHeader>
-        <CardBody>
-          <Alert variant="warning">
-            Cette offre est fermée et n'accepte plus de candidatures.
-          </Alert>
-        </CardBody>
-      </Card>
+    return wrap(
+      "Candidature",
+      <Alert variant="warning">
+        Cette offre est fermée et n'accepte plus de candidatures.
+      </Alert>
     );
   }
 
@@ -183,27 +279,21 @@ function ApplicationSection({
     }
   });
 
-  return (
-    <Card>
-      <CardHeader>
-        <h2 className="text-lg font-semibold text-slate-900">Postuler</h2>
-      </CardHeader>
-      <CardBody>
-        <form onSubmit={onSubmit} className="space-y-4">
-          {submitError && <Alert variant="error">{submitError}</Alert>}
-          <Textarea
-            label="Lettre de motivation (optionnelle)"
-            rows={6}
-            placeholder="Présentez votre motivation pour ce stage…"
-            {...register("coverLetter")}
-            error={errors.coverLetter?.message}
-          />
-          <Button type="submit" loading={isSubmitting}>
-            Postuler
-          </Button>
-        </form>
-      </CardBody>
-    </Card>
+  return wrap(
+    "Postuler",
+    <form onSubmit={onSubmit} className="space-y-4">
+      {submitError && <Alert variant="error">{submitError}</Alert>}
+      <Textarea
+        label="Lettre de motivation (optionnelle)"
+        rows={6}
+        placeholder="Présentez votre motivation pour ce stage…"
+        {...register("coverLetter")}
+        error={errors.coverLetter?.message}
+      />
+      <Button type="submit" loading={isSubmitting}>
+        Postuler
+      </Button>
+    </form>
   );
 }
 
@@ -249,7 +339,7 @@ export default function OfferDetail() {
   }, [id]);
 
   const backLink = (
-    <Link to="/offres" className="text-sm font-medium text-indigo-600 hover:underline">
+    <Link to="/offres" className="text-sm font-medium text-foreground hover:underline">
       ← Retour aux offres
     </Link>
   );
@@ -288,106 +378,45 @@ export default function OfferDetail() {
     );
   }
 
-  const skills = parseSkills(offer.skills);
-  const startDate = formatDate(offer.startDate);
-
   return (
-    <div className="space-y-6">
-      {backLink}
+    <div className="relative w-full overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 z-0">
+        <FallingSymbolsBackground
+          className="h-full w-full min-h-full"
+          outerVignette={false}
+        />
+      </div>
+      <div className="relative z-10 mx-auto max-w-7xl px-6 pb-16 pt-24 md:px-12">
+        <Link
+          to="/offres"
+          className="mb-8 inline-block text-sm font-medium text-white/80 transition-colors hover:text-white"
+        >
+          ← Retour aux offres
+        </Link>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <CardBody className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <h1 className="text-2xl font-bold text-slate-900">
-                    {offer.title}
-                  </h1>
-                  {offer.company?.companyName && (
-                    <p className="text-slate-600">
-                      {offer.company.companyName}
-                      {offer.company.city ? ` · ${offer.company.city}` : ""}
-                    </p>
-                  )}
-                </div>
-                <OfferStatusBadge status={offer.status} />
-              </div>
-
-              <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
-                <InfoRow label="Lieu" value={offer.location} />
-                <InfoRow
-                  label="Type"
-                  value={offerTypeLabel(offer.type as OfferType)}
-                />
-                <InfoRow label="Domaine" value={offer.domain} />
-                <InfoRow label="Durée" value={offer.duration} />
-                {offer.remuneration && (
-                  <InfoRow label="Rémunération" value={offer.remuneration} />
-                )}
-                {startDate && (
-                  <InfoRow label="Date de début" value={startDate} />
-                )}
-              </div>
-            </CardBody>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <h2 className="text-lg font-semibold text-slate-900">
-                Description du stage
-              </h2>
-            </CardHeader>
-            <CardBody>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                {offer.description}
-              </p>
-            </CardBody>
-          </Card>
-
-          {skills.length > 0 && (
-            <Card>
-              <CardHeader>
-                <h2 className="text-lg font-semibold text-slate-900">
-                  Compétences recherchées
-                </h2>
-              </CardHeader>
-              <CardBody>
-                <div className="flex flex-wrap gap-2">
-                  {skills.map((skill) => (
-                    <Badge key={skill} tone="indigo">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              </CardBody>
-            </Card>
-          )}
-
-          {offer.company && (
-            <Card>
-              <CardHeader>
-                <h2 className="text-lg font-semibold text-slate-900">
-                  À propos de l'entreprise
-                </h2>
-              </CardHeader>
-              <CardBody className="space-y-2 text-sm text-slate-700">
-                <p className="font-medium text-slate-800">
+        <ContainerScroll
+          titleComponent={
+            <>
+              <p className="mb-2 font-mono text-sm text-white/60">Offre de stage</p>
+              <h1 className="font-display text-3xl font-semibold text-white md:text-5xl lg:text-6xl">
+                {offer.title}
+              </h1>
+              {offer.company?.companyName && (
+                <p className="mt-3 text-lg text-white/70 md:text-xl">
                   {offer.company.companyName}
+                  {offer.company.city ? ` · ${offer.company.city}` : ""}
                 </p>
-                {offer.company.sector && <p>Secteur : {offer.company.sector}</p>}
-                {offer.company.city && <p>Ville : {offer.company.city}</p>}
-              </CardBody>
-            </Card>
-          )}
-        </div>
-
-        <div className="lg:col-span-1">
-          <ApplicationSection
+              )}
+            </>
+          }
+        >
+          <OfferScrollPreview
             offer={offer}
-            onApplied={() => setOffer((prev) => (prev ? { ...prev, hasApplied: true } : prev))}
+            onApplied={() =>
+              setOffer((prev) => (prev ? { ...prev, hasApplied: true } : prev))
+            }
           />
-        </div>
+        </ContainerScroll>
       </div>
     </div>
   );

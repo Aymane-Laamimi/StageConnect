@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { json, fail, requireAuth, requireRole, getStudentProfile, getCompanyProfile } from "@/lib/api";
+import { json, fail, readJson, requireAuth, requireRole, getStudentProfile, getCompanyProfile } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { offerUpdateSchema } from "@/lib/validation";
 
@@ -63,7 +63,10 @@ export async function PUT(
 
     const { id } = await params;
 
-    const parsed = offerUpdateSchema.safeParse(await req.json());
+    const { data: body, res: bodyRes } = await readJson(req);
+    if (bodyRes) return bodyRes;
+
+    const parsed = offerUpdateSchema.safeParse(body);
     if (!parsed.success) {
       return fail("Données invalides", 422, parsed.error.issues);
     }

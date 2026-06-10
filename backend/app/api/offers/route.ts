@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { json, fail, requireAuth, requireRole, getStudentProfile, getCompanyProfile } from "@/lib/api";
+import { json, fail, readJson, requireAuth, requireRole, getStudentProfile, getCompanyProfile } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { offerCreateSchema } from "@/lib/validation";
 
@@ -95,7 +95,10 @@ export async function POST(req: NextRequest) {
     const { user, res } = await requireRole("COMPANY");
     if (res) return res;
 
-    const parsed = offerCreateSchema.safeParse(await req.json());
+    const { data: body, res: bodyRes } = await readJson(req);
+    if (bodyRes) return bodyRes;
+
+    const parsed = offerCreateSchema.safeParse(body);
     if (!parsed.success) {
       return fail("Données invalides", 422, parsed.error.issues);
     }

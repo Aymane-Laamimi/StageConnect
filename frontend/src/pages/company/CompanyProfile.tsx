@@ -97,17 +97,17 @@ export default function CompanyProfile() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold text-slate-900">
+        <h1 className="text-3xl font-bold text-foreground">
           Profil de l'entreprise
         </h1>
-        <p className="text-slate-600">
+        <p className="text-muted-foreground">
           Ces informations sont visibles par les étudiants sur vos offres.
         </p>
       </header>
 
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-foreground">
             Informations de l'entreprise
           </h2>
         </CardHeader>

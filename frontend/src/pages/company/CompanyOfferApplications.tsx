@@ -99,7 +99,7 @@ export default function CompanyOfferApplications() {
   const backLink = (
     <Link
       to="/company/offers"
-      className="text-sm font-medium text-indigo-600 hover:underline"
+      className="text-sm font-medium text-foreground hover:underline"
     >
       ← Retour à mes offres
     </Link>
@@ -110,10 +110,10 @@ export default function CompanyOfferApplications() {
       {backLink}
 
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold text-slate-900">
+        <h1 className="text-3xl font-bold text-foreground">
           Candidatures reçues
         </h1>
-        <p className="text-slate-600">
+        <p className="text-muted-foreground">
           Consultez et mettez à jour le statut des candidatures pour cette
           offre.
         </p>
@@ -142,16 +142,16 @@ export default function CompanyOfferApplications() {
               <Card key={app.id}>
                 <CardHeader className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
-                    <p className="font-semibold text-slate-900">{fullName}</p>
+                    <p className="font-semibold text-foreground">{fullName}</p>
                     {app.student?.email && (
                       <a
                         href={`mailto:${app.student.email}`}
-                        className="block truncate text-sm text-indigo-600 hover:underline"
+                        className="block truncate text-sm text-foreground hover:underline"
                       >
                         {app.student.email}
                       </a>
                     )}
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-muted-foreground/70">
                       Candidaté le {formatDate(app.createdAt)}
                     </p>
                   </div>
@@ -159,15 +159,15 @@ export default function CompanyOfferApplications() {
                 </CardHeader>
                 <CardBody className="space-y-4">
                   <div className="space-y-1">
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
                       Lettre de motivation
                     </p>
                     {app.coverLetter ? (
-                      <p className="whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/80">
                         {app.coverLetter}
                       </p>
                     ) : (
-                      <p className="text-sm italic text-slate-400">
+                      <p className="text-sm italic text-muted-foreground/70">
                         Aucune lettre de motivation fournie.
                       </p>
                     )}
@@ -175,7 +175,7 @@ export default function CompanyOfferApplications() {
 
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="space-y-1">
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
                         CV
                       </p>
                       {app.cvUrl ? (
@@ -183,12 +183,12 @@ export default function CompanyOfferApplications() {
                           href={`${API_URL}${app.cvUrl}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm font-medium text-indigo-600 hover:underline"
+                          className="text-sm font-medium text-foreground hover:underline"
                         >
                           📄 {app.cvFileName ?? "Télécharger le CV"}
                         </a>
                       ) : (
-                        <p className="text-sm italic text-slate-400">
+                        <p className="text-sm italic text-muted-foreground/70">
                           Aucun CV fourni.
                         </p>
                       )}

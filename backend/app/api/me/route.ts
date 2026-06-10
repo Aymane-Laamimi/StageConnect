@@ -1,4 +1,4 @@
-import { fail, json, requireAuth } from "@/lib/api";
+import { fail, json, readJson, requireAuth } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { companyProfileSchema, studentProfileSchema } from "@/lib/validation";
 
@@ -57,7 +57,8 @@ export async function PUT(req: Request) {
     const { user, res } = await requireAuth();
     if (res) return res;
 
-    const body = await req.json();
+    const { data: body, res: bodyRes } = await readJson(req);
+    if (bodyRes) return bodyRes;
 
     if (user.role === "STUDENT") {
       const parsed = studentProfileSchema.safeParse(body);

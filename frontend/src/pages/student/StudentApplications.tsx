@@ -67,8 +67,8 @@ export default function StudentApplications() {
   return (
     <div className="space-y-8">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold text-slate-900">Mes candidatures</h1>
-        <p className="text-slate-600">
+        <h1 className="text-3xl font-bold text-foreground">Mes candidatures</h1>
+        <p className="text-muted-foreground">
           Suivez l'état de vos candidatures et retirez celles que vous
           souhaitez annuler.
         </p>
@@ -93,12 +93,12 @@ export default function StudentApplications() {
       ) : (
         <Card>
           <CardHeader>
-            <p className="text-sm font-medium text-slate-600">
+            <p className="text-sm font-medium text-muted-foreground">
               {applications.length} candidature
               {applications.length > 1 ? "s" : ""}
             </p>
           </CardHeader>
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-foreground/10">
             {applications.map((app) => (
               <li
                 key={app.id}
@@ -107,14 +107,14 @@ export default function StudentApplications() {
                 <div className="min-w-0 space-y-1">
                   <Link
                     to={`/offres/${app.offerId}`}
-                    className="block truncate font-medium text-slate-900 hover:text-indigo-600"
+                    className="block truncate font-medium text-foreground hover:text-foreground"
                   >
                     {app.offer?.title ?? "Offre supprimée"}
                   </Link>
-                  <p className="truncate text-sm text-slate-500">
+                  <p className="truncate text-sm text-muted-foreground">
                     {app.offer?.company?.companyName ?? "Entreprise inconnue"}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-muted-foreground/70">
                     Postulé le{" "}
                     {new Date(app.createdAt).toLocaleDateString("fr-FR")}
                   </p>

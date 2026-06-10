@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { fail, json, requireRole, getCompanyProfile, getStudentProfile } from "@/lib/api";
+import { fail, json, readJson, requireRole, getCompanyProfile, getStudentProfile } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { applicationStatusSchema } from "@/lib/validation";
 
@@ -22,7 +22,10 @@ export async function PATCH(
     const profile = await getCompanyProfile(user.id);
     if (!profile) return fail("Profil entreprise introuvable", 400);
 
-    const parsed = applicationStatusSchema.safeParse(await req.json());
+    const { data: body, res: bodyRes } = await readJson(req);
+    if (bodyRes) return bodyRes;
+
+    const parsed = applicationStatusSchema.safeParse(body);
     if (!parsed.success)
       return fail("Données invalides", 422, parsed.error.issues);
 

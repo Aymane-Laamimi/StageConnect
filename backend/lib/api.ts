@@ -12,6 +12,17 @@ export function fail(message: string, status = 400, details?: unknown) {
   return NextResponse.json({ error: message, details }, { status });
 }
 
+/** Lit un corps JSON et transforme les JSON malformés en erreur client. */
+export async function readJson(req: Request): Promise<
+  { data: unknown; res: null } | { data: null; res: NextResponse }
+> {
+  try {
+    return { data: await req.json(), res: null };
+  } catch {
+    return { data: null, res: fail("JSON invalide", 400) };
+  }
+}
+
 export type SessionUser = { id: string; role: string; email?: string | null };
 
 /**

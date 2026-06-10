@@ -141,15 +141,15 @@ export default function StudentProfile() {
   return (
     <div className="space-y-8">
       <header className="space-y-1">
-        <h1 className="text-3xl font-bold text-slate-900">Mon profil</h1>
-        <p className="text-slate-600">
+        <h1 className="text-3xl font-bold text-foreground">Mon profil</h1>
+        <p className="text-muted-foreground">
           Mettez à jour vos informations personnelles et votre CV.
         </p>
       </header>
 
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-foreground">
             Informations
           </h2>
         </CardHeader>
@@ -214,7 +214,7 @@ export default function StudentProfile() {
 
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-lg font-semibold text-foreground">
             Curriculum vitae
           </h2>
         </CardHeader>
@@ -223,19 +223,19 @@ export default function StudentProfile() {
           {cvSuccess && <Alert variant="success">{cvSuccess}</Alert>}
 
           {student.cvUrl ? (
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted-foreground">
               CV actuel :{" "}
               <a
                 href={`${API_URL}${student.cvUrl}`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-medium text-indigo-600 hover:underline"
+                className="font-medium text-foreground hover:underline"
               >
                 {student.cvFileName ?? "Voir le CV"}
               </a>
             </p>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Aucun CV téléversé pour le moment.
             </p>
           )}
@@ -243,7 +243,7 @@ export default function StudentProfile() {
           <div className="flex flex-col gap-2">
             <label
               htmlFor="cv-file"
-              className="text-sm font-medium text-slate-700"
+              className="text-sm font-medium text-foreground/80"
             >
               {student.cvUrl ? "Remplacer le CV" : "Téléverser un CV"} (PDF,
               DOC, DOCX — 5 Mo max.)
@@ -255,10 +255,10 @@ export default function StudentProfile() {
               accept={ACCEPTED_CV_TYPES}
               disabled={cvUploading}
               onChange={(e) => void onCvChange(e)}
-              className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-indigo-700 disabled:opacity-50"
+              className="block w-full text-sm text-muted-foreground file:mr-4 file:rounded-lg file:border-0 file:bg-foreground file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-foreground/90 disabled:opacity-50"
             />
             {cvUploading && (
-              <span className="inline-flex items-center gap-2 text-sm text-slate-500">
+              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <Spinner size="sm" /> Téléversement en cours…
               </span>
             )}

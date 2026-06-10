@@ -1,24 +1,23 @@
-import { type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
-type Tone = "gray" | "blue" | "green" | "red" | "yellow" | "indigo";
+export type BadgeTone = "gray" | "green" | "yellow" | "red" | "blue" | "indigo";
 
-const tones: Record<Tone, string> = {
-  gray: "bg-slate-100 text-slate-700",
-  blue: "bg-blue-100 text-blue-700",
-  green: "bg-green-100 text-green-700",
-  red: "bg-red-100 text-red-700",
+const tones: Record<BadgeTone, string> = {
+  gray: "bg-muted text-foreground/80",
+  green: "bg-green-100 text-green-800",
   yellow: "bg-yellow-100 text-yellow-800",
-  indigo: "bg-indigo-100 text-indigo-700",
+  red: "bg-red-100 text-red-800",
+  blue: "bg-blue-100 text-blue-800",
+  indigo: "bg-foreground/10 text-foreground",
 };
 
 export function Badge({
-  tone = "gray",
   children,
+  tone = "gray",
   className,
 }: {
-  tone?: Tone;
-  children: ReactNode;
+  children: React.ReactNode;
+  tone?: BadgeTone;
   className?: string;
 }) {
   return (
@@ -33,5 +32,3 @@ export function Badge({
     </span>
   );
 }
-
-export type { Tone as BadgeTone };
